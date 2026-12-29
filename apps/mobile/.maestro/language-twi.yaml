@@ -1,0 +1,9 @@
+appId: com.rentalert.app.development
+name: Switching to Twi changes the words on screen
+---
+- launchApp:
+    clearState: true
+- tapOn: "Twi"
+- assertVisible: "Paw wo kasa"
+- tapOn: "Toa so"
+- assertVisible: "Hwehwɛ dan bere a worekɔ."

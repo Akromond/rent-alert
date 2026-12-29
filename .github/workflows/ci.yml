@@ -1,0 +1,60 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  app:
+    name: Typecheck, tests and builds
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: No long dashes in code, copy or docs
+        run: |
+          if grep -rInP --exclude-dir=node_modules --exclude-dir=.git --exclude-dir=.expo --exclude-dir=.next \
+               --exclude=pnpm-lock.yaml --exclude=AGENTS.md "[\x{2013}\x{2014}]" .; then
+            echo "Replace the long dashes above with commas, colons or full stops."; exit 1
+          fi
+      - run: pnpm typecheck
+      - run: pnpm lint
+      - run: pnpm i18n:check
+      - name: Expo Doctor
+        run: pnpm --filter @rent-alert/mobile run doctor
+      - run: pnpm test
+      - name: Admin console production build
+        run: pnpm --filter @rent-alert/admin build
+        env:
+          NEXT_PUBLIC_SUPABASE_URL: http://127.0.0.1:54321
+          NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: ci-placeholder
+          NEXT_TELEMETRY_DISABLED: 1
+      - name: Mobile bundle (Android)
+        working-directory: apps/mobile
+        run: npx expo export --platform android --output-dir /tmp/rent-alert-export
+        env:
+          EXPO_PUBLIC_SUPABASE_URL: http://127.0.0.1:54321
+          EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY: ci-placeholder
+
+  database:
+    name: Database (migrations + pgTAP)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: supabase/setup-cli@v1
+        with:
+          version: latest
+      - name: Start Postgres with migrations and seed
+        run: supabase db start
+      - name: Run pgTAP tests
+        run: supabase test db

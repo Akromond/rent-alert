@@ -1,0 +1,9 @@
+appId: com.rentalert.app.development
+name: Switching to Fante changes the words on screen
+---
+- launchApp:
+    clearState: true
+- tapOn: "Mfantse"
+- assertVisible: "Paw wo kasa"
+- tapOn: "Toa do"
+- assertVisible: "Hwehwɛ dan wɔ ber a erekɔ."

@@ -1,0 +1,9 @@
+appId: com.rentalert.app.development
+name: Switching to Ga changes the words on screen
+---
+- launchApp:
+    clearState: true
+- tapOn: "Gã"
+- assertVisible: "Hala owiemɔ"
+- tapOn: "Yaa nɔ"
+- assertVisible: "Taomɔ tsu be mli ni oyaa lɛ."

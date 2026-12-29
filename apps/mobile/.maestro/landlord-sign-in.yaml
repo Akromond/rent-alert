@@ -1,0 +1,16 @@
+appId: com.rentalert.app.development
+name: A landlord signs in with the SMS code and lands on their places
+---
+- launchApp:
+    clearState: true
+- tapOn: "English"
+- tapOn: "Continue"
+- tapOn: "I'm a landlord, list a place"
+- tapOn: "I have a place to rent"
+- tapOn: "Ghana mobile number"
+- inputText: "240000001"
+- tapOn: "Send code"
+- inputText: "123456"
+- assertVisible:
+    text: "Hello, .*"
+- assertVisible: "Add a room or unit"

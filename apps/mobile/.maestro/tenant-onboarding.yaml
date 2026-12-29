@@ -1,0 +1,21 @@
+appId: com.rentalert.app.development
+name: A new tenant reaches the radar home
+---
+- launchApp:
+    clearState: true
+- tapOn: "English"
+- tapOn: "Continue"
+- tapOn: "Next"
+- tapOn: "Next"
+- tapOn: "Get started"
+- tapOn: "I'm looking for a place"
+- tapOn: "Allow location"
+- runFlow:
+    when:
+      visible: "While using the app"
+    commands:
+      - tapOn: "While using the app"
+- tapOn: "Not now"
+- tapOn: "Not now"
+- assertVisible: "Closest to you"
+- assertVisible: "See on map"

@@ -1,0 +1,10 @@
+# Maestro end-to-end flows. Run against a development build with the local seed data:
+#   maestro test .maestro
+flows:
+  - tenant-onboarding.yaml
+  - browse-map.yaml
+  - landlord-sign-in.yaml
+  - language-twi.yaml
+  - language-fat.yaml
+  - language-ga.yaml
+  - language-ee.yaml

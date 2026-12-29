@@ -1,0 +1,9 @@
+appId: com.rentalert.app.development
+name: Switching to Ewe changes the words on screen
+---
+- launchApp:
+    clearState: true
+- tapOn: "Eʋegbe"
+- assertVisible: "Tia wò gbe"
+- tapOn: "Yi edzi"
+- assertVisible: "Di xɔ aɖe ne èle ʋuʋum."

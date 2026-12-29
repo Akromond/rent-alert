@@ -1,0 +1,13 @@
+appId: com.rentalert.app.development
+name: Browse the map and open a place
+---
+- launchApp
+- tapOn: "See on map"
+- assertVisible:
+    text: ".*places? in view"
+- tapOn: "Filters"
+- tapOn: "Chamber and hall self-contained"
+- tapOn:
+    text: "Show .*"
+- assertVisible:
+    text: ".*places? in view"
