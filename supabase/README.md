@@ -34,6 +34,17 @@ pnpm functions:serve          # all Edge Functions on http://127.0.0.1:54321/fun
 ```
 
 Local sign-in uses fixed test codes (`123456`, see `config.jsonc` under `auth.sms.test_otp`), so no SMS is sent.
+The dummy Twilio credentials under `auth.sms.twilio` only exist to satisfy the CLI's "a provider must be
+configured" rule — without one the CLI disables phone login outright (`GOTRUE_EXTERNAL_PHONE_ENABLED=false`)
+and the test codes become unreachable. GoTrue never calls Twilio for numbers listed in `test_otp`.
+
+> **After a machine restart:** Docker auto-starts the containers, but some come up degraded — most often
+> PostgREST loads an incomplete schema cache and every RPC answer fails with `PGRST202` (HTTP 404).
+> Recover with `pnpm db:stop`, then
+> `pnpm db:start -- --exclude studio,imgproxy,logflare,vector,supavisor`
+> (those five images are not cached locally and their pull can stall; the app does not need them).
+> Lighter fix for RPC 404s alone:
+> `docker exec supabase_db_rent-alert psql -U postgres -d postgres -c "notify pgrst, 'reload schema';"`
 
 ## Going live
 
