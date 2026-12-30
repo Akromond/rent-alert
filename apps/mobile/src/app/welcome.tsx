@@ -1,7 +1,7 @@
 import { Image } from 'expo-image';
 import { router } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
-import { FlatList, StyleSheet, useWindowDimensions, View } from 'react-native';
+import { FlatList, StyleSheet, View } from 'react-native';
 import Animated, {
   Easing,
   FadeInDown,
@@ -16,6 +16,7 @@ import Animated, {
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Button, KenteBand, ListenButton, LogoMark, Text, radius, space, useTheme } from '@/design';
 import { useT, type TKey } from '@/i18n';
+import { useMeasuredSize } from '@/lib/use-measured-size';
 
 const SLIDES: { title: TKey; body: TKey }[] = [
   { title: 'onboarding.slide1Title', body: 'onboarding.slide1Body' },
@@ -48,13 +49,13 @@ export default function Welcome() {
   const { c } = useTheme();
   const t = useT();
   const insets = useSafeAreaInsets();
-  const { width, height } = useWindowDimensions();
+  const { width, height, onLayout } = useMeasuredSize();
   const [index, setIndex] = useState(0);
   const list = useRef<FlatList>(null);
   const heroH = Math.min(420, height * 0.46);
 
   return (
-    <View style={{ flex: 1, backgroundColor: c.bg }}>
+    <View style={{ flex: 1, backgroundColor: c.bg }} onLayout={onLayout}>
       <View style={{ height: heroH, overflow: 'hidden' }}>
         <Image
           source={require('../../assets/images/welcome.jpg')}

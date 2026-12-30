@@ -1,4 +1,5 @@
 import Svg, { Path } from 'react-native-svg';
+import { Platform } from 'react-native';
 import { useTheme } from './theme';
 
 /**
@@ -114,8 +115,8 @@ export function Icon({
       height={size}
       viewBox="0 0 24 24"
       fill="none"
-      accessibilityElementsHidden
-      importantForAccessibility="no-hide-descendants"
+      // RN-only accessibility props; react-native-web would pass them to the DOM as unknown attributes.
+      {...(Platform.OS === 'web' ? null : ({ accessibilityElementsHidden: true, importantForAccessibility: 'no-hide-descendants' } as const))}
     >
       {(ICONS[name] as Shape[]).map((shape, i) =>
         typeof shape === 'string' ? (

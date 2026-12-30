@@ -3,7 +3,8 @@ import * as Clipboard from 'expo-clipboard';
 import { Image } from 'expo-image';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
-import { FlatList, Linking, Pressable, ScrollView, Share, StyleSheet, useWindowDimensions, View } from 'react-native';
+import { FlatList, Linking, Pressable, ScrollView, Share, StyleSheet, View } from 'react-native';
+import { useMeasuredSize } from '@/lib/use-measured-size';
 import MapView, { Marker, PROVIDER_GOOGLE } from 'react-native-maps';
 import Animated, { FadeInDown, ZoomIn } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -43,7 +44,7 @@ export default function ListingScreen() {
   const t = useT();
   const lang = useLanguage();
   const insets = useSafeAreaInsets();
-  const { width } = useWindowDimensions();
+  const { width, onLayout } = useMeasuredSize();
   const simple = useComfort((s) => s.simpleView);
   const readAloud = useComfort((s) => s.readAloud);
   const fullUser = useIsFullUser();
@@ -134,7 +135,7 @@ export default function ListingScreen() {
   const photos = l.photos.length ? l.photos : [{ path: '', width: null, height: null, blurhash: null }];
 
   return (
-    <View style={{ flex: 1, backgroundColor: c.bg }}>
+    <View style={{ flex: 1, backgroundColor: c.bg }} onLayout={onLayout}>
       <ScrollView contentContainerStyle={{ paddingBottom: 140 + insets.bottom }} showsVerticalScrollIndicator={false}>
         <View style={{ height: 340 }}>
           <FlatList
