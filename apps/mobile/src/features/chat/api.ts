@@ -1,4 +1,5 @@
 import type { Tables } from '@rent-alert/shared';
+import type { RealtimeChannel } from '@supabase/supabase-js';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useEffect } from 'react';
 import { useAuth } from '@/features/auth';
@@ -52,14 +53,31 @@ export function useConversations() {
   // New messages anywhere update the list and the tab badge.
   useEffect(() => {
     if (!uid) return;
-    const channel = supabase
-      .channel(`conversations:${uid}`)
-      .on('postgres_changes', { event: '*', schema: 'public', table: 'conversations' }, () => {
-        void qc.invalidateQueries({ queryKey: ['conversations'] });
-      })
-      .subscribe();
+    let cancelled = false;
+    let channel: RealtimeChannel | null = null;
+    void (async () => {
+      // A re-run (Fast Refresh, tab remount, Strict Mode) can happen while the previous
+      // channel is still being removed — removeChannel awaits the socket's leave ACK —
+      // and supabase.channel() hands back any channel still registered for this topic.
+      // Adding .on() to an already-subscribed channel throws and takes down the whole
+      // tree, so wait for stale channels to finish tearing down before creating one.
+      const stale = supabase.getChannels().filter((c) => c.topic === `realtime:conversations:${uid}`);
+      if (stale.length) await Promise.all(stale.map((c) => supabase.removeChannel(c)));
+      if (cancelled) return;
+      try {
+        channel = supabase
+          .channel(`conversations:${uid}`)
+          .on('postgres_changes', { event: '*', schema: 'public', table: 'conversations' }, () => {
+            void qc.invalidateQueries({ queryKey: ['conversations'] });
+          })
+          .subscribe();
+      } catch {
+        // A missed subscription degrades live updates; it must never crash the screen.
+      }
+    })();
     return () => {
-      void supabase.removeChannel(channel);
+      cancelled = true;
+      if (channel) void supabase.removeChannel(channel);
     };
   }, [uid, qc]);
 
@@ -90,22 +108,36 @@ export function useMessages(conversationId: string | undefined) {
 
   useEffect(() => {
     if (!conversationId) return;
-    const channel = supabase
-      .channel(`messages:${conversationId}`)
-      .on(
-        'postgres_changes',
-        { event: 'INSERT', schema: 'public', table: 'messages', filter: `conversation_id=eq.${conversationId}` },
-        (payload) => {
-          const msg = payload.new as Message;
-          qc.setQueryData<Message[]>(['messages', conversationId], (old) =>
-            old?.some((m) => m.id === msg.id) ? old : [msg, ...(old ?? [])],
-          );
-          void supabase.rpc('mark_conversation_read', { p_conversation_id: conversationId });
-        },
-      )
-      .subscribe();
+    let cancelled = false;
+    let channel: RealtimeChannel | null = null;
+    void (async () => {
+      // Same re-run race as useConversations: wait out any stale channel for this
+      // topic before creating a new one, and never let a subscription failure crash.
+      const stale = supabase.getChannels().filter((c) => c.topic === `realtime:messages:${conversationId}`);
+      if (stale.length) await Promise.all(stale.map((c) => supabase.removeChannel(c)));
+      if (cancelled) return;
+      try {
+        channel = supabase
+          .channel(`messages:${conversationId}`)
+          .on(
+            'postgres_changes',
+            { event: 'INSERT', schema: 'public', table: 'messages', filter: `conversation_id=eq.${conversationId}` },
+            (payload) => {
+              const msg = payload.new as Message;
+              qc.setQueryData<Message[]>(['messages', conversationId], (old) =>
+                old?.some((m) => m.id === msg.id) ? old : [msg, ...(old ?? [])],
+              );
+              void supabase.rpc('mark_conversation_read', { p_conversation_id: conversationId });
+            },
+          )
+          .subscribe();
+      } catch {
+        // A missed subscription degrades live updates; it must never crash the screen.
+      }
+    })();
     return () => {
-      void supabase.removeChannel(channel);
+      cancelled = true;
+      if (channel) void supabase.removeChannel(channel);
     };
   }, [conversationId, qc]);
 

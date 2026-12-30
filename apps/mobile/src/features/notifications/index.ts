@@ -38,6 +38,9 @@ setNotificationHandler({
 
 export async function ensureChannels(lang: Lang) {
   if (Platform.OS !== 'android') return;
+  // Channels are cosmetic metadata for alert sounds. Expo Go's channel manager
+  // rejects every call with a NullPointerException, so a failure here must never
+  // surface as an unhandled rejection; development builds set them for real.
   for (const l of AVAILABLE_LANGUAGES) {
     await setNotificationChannelAsync(alertChannel(l.code), {
       name: `${translate(lang, 'notify.channelAlerts')} (${l.name})`,
@@ -46,22 +49,22 @@ export async function ensureChannels(lang: Lang) {
       vibrationPattern: [0, 220, 140, 220],
       lightColor: '#F2B33D',
       lockscreenVisibility: AndroidNotificationVisibility.PUBLIC,
-    });
+    }).catch(() => {});
   }
   await setNotificationChannelAsync('messages', {
     name: translate(lang, 'notify.channelMessages'),
     importance: AndroidImportance.HIGH,
     sound: 'default',
-  });
+  }).catch(() => {});
   await setNotificationChannelAsync('account', {
     name: translate(lang, 'common.appName'),
     importance: AndroidImportance.DEFAULT,
-  });
+  }).catch(() => {});
   await setNotificationChannelAsync(DRIVING_CHANNEL, {
     name: translate(lang, 'notify.channelDriving'),
     importance: AndroidImportance.LOW,
     sound: null,
-  });
+  }).catch(() => {});
 }
 
 export async function notificationsAllowed(): Promise<boolean> {
