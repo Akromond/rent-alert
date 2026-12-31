@@ -17,6 +17,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Button, KenteBand, ListenButton, LogoMark, Text, radius, space, useTheme } from '@/design';
 import { useT, type TKey } from '@/i18n';
 import { useMeasuredSize } from '@/lib/use-measured-size';
+import { WebColumn } from '@/lib/responsive';
 
 const SLIDES: { title: TKey; body: TKey }[] = [
   { title: 'onboarding.slide1Title', body: 'onboarding.slide1Body' },
@@ -84,12 +85,14 @@ export default function Welcome() {
         keyExtractor={(s) => s.title}
         onMomentumScrollEnd={(e) => setIndex(Math.round(e.nativeEvent.contentOffset.x / width))}
         renderItem={({ item }) => (
-          <Animated.View entering={FadeInDown.duration(500)} style={{ width, paddingHorizontal: space.gutter, paddingTop: space.lg, gap: space.md }}>
-            <Text variant="hero" accessibilityRole="header">
-              {t(item.title)}
-            </Text>
-            <Text tone="soft">{t(item.body)}</Text>
-            <ListenButton parts={[{ key: item.title }, { key: item.body }]} />
+          <Animated.View entering={FadeInDown.duration(500)} style={{ width, paddingHorizontal: space.gutter, paddingTop: space.lg }}>
+            <WebColumn maxWidth={720} style={{ gap: space.md }}>
+              <Text variant="hero" accessibilityRole="header">
+                {t(item.title)}
+              </Text>
+              <Text tone="soft">{t(item.body)}</Text>
+              <ListenButton parts={[{ key: item.title }, { key: item.body }]} />
+            </WebColumn>
           </Animated.View>
         )}
       />

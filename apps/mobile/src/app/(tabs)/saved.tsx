@@ -8,6 +8,7 @@ import { AreaList } from '@/features/alerts/AreaList';
 import { useFavorites } from '@/features/listings/api';
 import { storageUrl } from '@/lib/supabase';
 import { useT } from '@/i18n';
+import { WebColumn } from '@/lib/responsive';
 
 export default function Saved() {
   const { c } = useTheme();
@@ -44,6 +45,7 @@ export default function Saved() {
             const l = item.listing!;
             const gone = l.status !== 'active';
             return (
+              <WebColumn maxWidth={760}>
               <Animated.View entering={FadeInDown.delay(index * 50).springify().damping(18)} style={{ opacity: gone ? 0.55 : 1 }}>
                 <ListingCard
                   layout="compact"
@@ -64,12 +66,15 @@ export default function Saved() {
                   </Text>
                 ) : null}
               </Animated.View>
+              </WebColumn>
             );
           }}
         />
       ) : (
         <ScrollView contentContainerStyle={{ paddingHorizontal: space.gutter, paddingBottom: space.xxl }}>
-          <AreaList showHeader={false} />
+          <WebColumn maxWidth={760}>
+            <AreaList showHeader={false} />
+          </WebColumn>
         </ScrollView>
       )}
     </SafeAreaView>

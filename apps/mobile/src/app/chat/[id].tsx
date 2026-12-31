@@ -11,6 +11,7 @@ import { useComfort } from '@/features/comfort/store';
 import { money, typeLabel } from '@/features/listings/labels';
 import { speakText } from '@/features/voice';
 import { useT, type TKey } from '@/i18n';
+import { WebColumn } from '@/lib/responsive';
 
 const QUICK: TKey[] = ['messages.quick.available', 'messages.quick.view', 'messages.quick.negotiable'];
 
@@ -57,6 +58,7 @@ export default function Chat() {
         right={listing ? <IconButton icon="house" tone="plain" label={t('map.details')} onPress={() => router.push(`/listing/${listing.id}`)} /> : null}
       />
       <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={{ flex: 1 }} keyboardVerticalOffset={8}>
+        <WebColumn maxWidth={820} style={{ flex: 1 }}>
         <FlatList
           inverted
           data={messages.data ?? []}
@@ -111,6 +113,7 @@ export default function Chat() {
             <Icon name="send" size={22} color={c.onPrimary} />
           </Pressable>
         </View>
+        </WebColumn>
       </KeyboardAvoidingView>
     </SafeAreaView>
   );

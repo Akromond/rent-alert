@@ -5,6 +5,7 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
 import { FlatList, Linking, Pressable, ScrollView, Share, StyleSheet, View } from 'react-native';
 import { useMeasuredSize } from '@/lib/use-measured-size';
+import { WebColumn } from '@/lib/responsive';
 import MapView, { Marker, PROVIDER_GOOGLE } from 'react-native-maps';
 import Animated, { FadeInDown, ZoomIn } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -137,6 +138,7 @@ export default function ListingScreen() {
   return (
     <View style={{ flex: 1, backgroundColor: c.bg }} onLayout={onLayout}>
       <ScrollView contentContainerStyle={{ paddingBottom: 140 + insets.bottom }} showsVerticalScrollIndicator={false}>
+        <WebColumn maxWidth={960}>
         <View style={{ height: 340 }}>
           <FlatList
             data={photos}
@@ -339,6 +341,7 @@ export default function ListingScreen() {
             </View>
           </View>
         </View>
+        </WebColumn>
       </ScrollView>
 
       {!l.is_owner ? (

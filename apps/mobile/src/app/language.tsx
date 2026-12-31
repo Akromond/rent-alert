@@ -6,6 +6,7 @@ import { Button, Header, Icon, IconButton, KenteBand, LogoMark, Text, radius, sp
 import { useComfort } from '@/features/comfort/store';
 import { speakKey } from '@/features/voice';
 import { coverage, useT } from '@/i18n';
+import { WebColumn } from '@/lib/responsive';
 import { LANGUAGES } from '@/i18n/languages';
 
 /**
@@ -24,6 +25,7 @@ export default function LanguageScreen() {
     <SafeAreaView style={{ flex: 1, backgroundColor: c.bg }}>
       {firstRun ? <KenteBand height={8} /> : <Header title={t('comfort.language')} />}
       <ScrollView contentContainerStyle={styles.body}>
+        <WebColumn maxWidth={620}>
         {firstRun ? <LogoMark size={56} /> : null}
         <View style={{ gap: space.xs }}>
           <Text variant="hero" accessibilityRole="header">
@@ -88,6 +90,7 @@ export default function LanguageScreen() {
             {t('language.reviewNote')}
           </Text>
         ) : null}
+        </WebColumn>
       </ScrollView>
       <View style={styles.footer}>
         <Button

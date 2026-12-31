@@ -9,6 +9,7 @@ import { useConversations } from '@/features/chat/api';
 import { money, typeLabel } from '@/features/listings/labels';
 import { storageUrl } from '@/lib/supabase';
 import { useT } from '@/i18n';
+import { WebColumn } from '@/lib/responsive';
 
 function when(iso: string | null) {
   if (!iso) return '';
@@ -43,6 +44,7 @@ export default function Messages() {
           )
         }
         renderItem={({ item, index }) => (
+          <WebColumn maxWidth={900}>
           <Animated.View entering={FadeInDown.delay(index * 40).springify().damping(18)}>
             <Pressable
               accessibilityRole="button"
@@ -85,6 +87,7 @@ export default function Messages() {
               </View>
             </Pressable>
           </Animated.View>
+          </WebColumn>
         )}
       />
     </SafeAreaView>

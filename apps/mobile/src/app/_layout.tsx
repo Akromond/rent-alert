@@ -15,7 +15,7 @@ import { Stack } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect, type ReactNode } from 'react';
-import { Platform, StyleSheet, useWindowDimensions, View } from 'react-native';
+import { Platform, StyleSheet, View } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { ReducedMotionConfig, ReduceMotion } from 'react-native-reanimated';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
@@ -54,12 +54,12 @@ export default function RootLayout() {
       <SafeAreaProvider>
         <ThemeProvider>
           <PersistQueryClientProvider client={queryClient} persistOptions={persistOptions}>
-            <WebDesktopFrame>
+            <WebStage>
               <AppEffects />
               <Navigator />
               <OfflineBanner />
               <ToastHost />
-            </WebDesktopFrame>
+            </WebStage>
           </PersistQueryClientProvider>
         </ThemeProvider>
       </SafeAreaProvider>
@@ -132,35 +132,22 @@ function CrashScreen({ retry }: { retry: () => Promise<void> }) {
 const IS_WEB = Platform.OS === 'web';
 
 /**
- * On a desktop browser the app runs as a centred, phone-width column on a
- * dark brand backdrop instead of stretching across the whole window.
- * Phone-width browsers and native get the layout unchanged.
+ * The web canvas. Phones and tablets get the layout edge to edge; on larger
+ * screens the app centres a 1280px stage on its own background, so lists,
+ * maps and forms use desktop width the way a website does — never a phone
+ * mock-up. Native renders children unchanged.
  */
-function WebDesktopFrame({ children }: { children: ReactNode }) {
-  const { width, height } = useWindowDimensions();
+function WebStage({ children }: { children: ReactNode }) {
   const { c } = useTheme();
-  if (!IS_WEB || width < 700) return <>{children}</>;
+  if (!IS_WEB) return <>{children}</>;
   return (
-    <View style={webStyles.page}>
-      <View style={[webStyles.column, { height: Math.min(height - 56, 924), backgroundColor: c.bg }]}>
-        <View style={{ flex: 1 }}>{children}</View>
-      </View>
+    <View style={[webStyles.stage, { backgroundColor: c.bg }]}>
+      <View style={webStyles.canvas}>{children}</View>
     </View>
   );
 }
 
 const webStyles = StyleSheet.create({
-  page: { flex: 1, alignItems: 'center', justifyContent: 'center', backgroundColor: '#17120E' },
-  column: {
-    width: '100%',
-    maxWidth: 430,
-    position: 'relative',
-    borderRadius: 28,
-    overflow: 'hidden',
-    shadowColor: '#000000',
-    shadowOpacity: 0.45,
-    shadowRadius: 40,
-    shadowOffset: { width: 0, height: 18 },
-    elevation: 20,
-  },
+  stage: { flex: 1, alignItems: 'center' },
+  canvas: { flex: 1, width: '100%', maxWidth: 1280, position: 'relative' },
 });
