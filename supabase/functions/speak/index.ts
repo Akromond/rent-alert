@@ -21,7 +21,21 @@ Deno.serve(async (req) => {
   const key = `${lang}/${await sha256Hex(`${speaker}:${text}`)}.wav`;
   const admin = adminClient();
   const storage = admin.storage.from('voice-cache');
-  const publicUrl = storage.getPublicUrl(key).data.publicUrl;
+  // Functions run inside Docker and see the API gateway as kong:8000, which a phone
+  // cannot resolve. When the URL is internal, rebuild it against the host the caller
+  // used — the app always reaches the gateway on the same origin it called us on.
+  // In production getPublicUrl already returns the public https://<ref>.supabase.co
+  // host, so the rewrite never applies there.
+  const rawUrl = storage.getPublicUrl(key).data.publicUrl;
+  const callerHost = req.headers.get('x-forwarded-host') ?? req.headers.get('host') ?? '';
+  // The gateway forwards the host without its port (nginx $host); add the published
+  // gateway port back so the URL is reachable from the phone or browser.
+  const callerPort = callerHost && !/:\d+$/.test(callerHost) ? `:${optionalEnv('SUPABASE_INTERNAL_HOST_PORT') ?? '54321'}` : '';
+  const callerProto = req.headers.get('x-forwarded-proto') ?? 'http';
+  const publicUrl =
+    callerHost && /^https?:\/\/(kong|localhost|127\.0\.0\.1)([:/]|$)/i.test(rawUrl)
+      ? rawUrl.replace(/^https?:\/\/[^/]+/, `${callerProto}://${callerHost}${callerPort}`)
+      : rawUrl;
 
   // Cached already?
   const slash = key.indexOf('/');
