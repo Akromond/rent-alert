@@ -24,7 +24,9 @@
     "i18n:fill": "pnpm --filter @rent-alert/mobile i18n:fill",
     "i18n:khaya": "pnpm --filter @rent-alert/mobile i18n:khaya",
     "sounds:alerts": "pnpm --filter @rent-alert/mobile sounds:alerts",
-    "functions:serve": "supabase functions serve --env-file supabase/functions/.env"
+    "functions:serve": "supabase functions serve --env-file supabase/functions/.env",
+    "web:build": "pnpm --filter @rent-alert/mobile exec expo export --platform web && node apps/mobile/scripts/finish-web-export.mjs",
+    "web:preview": "npx --yes serve apps/mobile/dist -s -l 3000"
   },
   "devDependencies": {
     "supabase": "^3.4.0",

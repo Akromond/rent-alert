@@ -38,7 +38,32 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
     predictiveBackGestureEnabled: false,
   },
   web: {
+    // The browser build is a proper PWA (see `pnpm web:build`): installable,
+    // standalone, offline-tolerant. The export script (apps/mobile/scripts/
+    // finish-web-export.mjs) places pwa/sw.js and the manifest at the site root.
+    output: 'single',
     favicon: './assets/favicon.png',
+    name: IS_PROD ? 'Rent Alert' : `Rent Alert (${VARIANT})`,
+    shortName: 'Rent Alert',
+    description: 'Direct landlord-to-tenant rentals across Ghana, with proximity alerts. No agents.',
+    lang: 'en',
+    display: 'standalone',
+    orientation: 'portrait-primary',
+    startUrl: '/',
+    scope: '/',
+    themeColor: '#B84F2A',
+    backgroundColor: '#F7F2EA',
+    icons: [
+      { src: './assets/pwa/icon-192.png', sizes: '192x192', type: 'image/png', purpose: 'any' },
+      { src: './assets/pwa/icon-512.png', sizes: '512x512', type: 'image/png', purpose: 'any' },
+      { src: './assets/pwa/maskable-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
+      { src: './assets/pwa/maskable-1024.png', sizes: '1024x1024', type: 'image/png', purpose: 'maskable' },
+    ],
+    splash: {
+      backgroundColor: '#F7F2EA',
+      image: './assets/splash-icon.png',
+      resizeMode: 'contain',
+    },
   },
   plugins: [
     'expo-router',

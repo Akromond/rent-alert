@@ -38,6 +38,27 @@ npx eas-cli@latest build --profile development --platform android   # or ios
 
 End-to-end flows for a development build are in `apps/mobile/.maestro` (`maestro test .maestro`).
 
+## Web app (PWA)
+
+The browser build is a proper Progressive Web App: installable, opens standalone
+and survives offline (a service worker caches the app shell; saved results keep
+working through the app's own offline cache).
+
+```bash
+pnpm web:build     # exports apps/mobile/dist and finishes it into a PWA
+pnpm web:preview   # serves the build on http://localhost:3000
+```
+
+`apps/mobile/dist` is a static folder — deploy it to any static host that
+rewrites unknown paths to `index.html`. The build bakes in the `EXPO_PUBLIC_*`
+values from `apps/mobile/.env`, so rebuild with the Supabase URL your visitors
+will actually reach (a LAN IP for phone testing, the production URL to deploy).
+
+The browser build degrades gracefully where a phone cannot: maps show a
+placeholder, geofenced background alerts are native-only, and spoken Twi/Fante/
+Ga/Ewe need the `speak` function (see below). The native app stays the primary
+experience — build it with EAS as shown above.
+
 ### Seed accounts (local only)
 
 | Who | Login |
